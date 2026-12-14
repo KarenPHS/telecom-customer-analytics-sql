@@ -4,7 +4,7 @@
 --   流失率       ＝ 退租客數 ÷ 總客數
 --   綁售率       ＝ 寬頻申辦中同時綁全屋 Wi-Fi(Mesh) 的比例
 --   綁任一加值率 ＝ 寬頻申辦中至少加購 1 項加值服務的比例
---   每單加購項數 ＝ 加值件數合計 ÷ 寬頻申辦量
+--   每單加購項數 ＝ 寬頻申辦的加值件數合計 ÷ 寬頻申辦量（分子分母都只算寬頻）
 
 USE TelecomCX;
 GO
@@ -23,7 +23,7 @@ SELECT
              / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,3))           AS [綁售率],
     CAST(1.0 * SUM(CASE WHEN [是否寬頻] = 1 AND [加值件數] > 0 THEN 1 ELSE 0 END)
              / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,3))           AS [綁任一加值率],
-    CAST(1.0 * SUM([加值件數]) / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,2)) AS [每單加購項數],
+    CAST(1.0 * SUM(CASE WHEN [是否寬頻] = 1 THEN [加值件數] ELSE 0 END) / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,2)) AS [每單加購項數],
     CAST(1.0 * COUNT(DISTINCT CASE WHEN [是否流失退租] = N'是' THEN [客戶編號] END)
              / COUNT(DISTINCT [客戶編號]) AS DECIMAL(5,3))           AS [流失率],
     SUM(CASE WHEN [是否流失退租] = N'是' THEN [折扣後月租] ELSE 0 END) AS [流失月營收損失]
@@ -95,7 +95,7 @@ SELECT [受理通路],
        SUM([是否寬頻]) AS [寬頻申辦量],
        CAST(1.0 * SUM(CASE WHEN [是否寬頻] = 1 AND [全屋Wi-Fi(Mesh)] = N'是' THEN 1 ELSE 0 END)
                 / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,3)) AS [綁售率],
-       CAST(1.0 * SUM([加值件數]) / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,2)) AS [每單加購項數],
+       CAST(1.0 * SUM(CASE WHEN [是否寬頻] = 1 THEN [加值件數] ELSE 0 END) / NULLIF(SUM([是否寬頻]), 0) AS DECIMAL(5,2)) AS [每單加購項數],
        RANK() OVER (ORDER BY 1.0 * SUM(CASE WHEN [是否寬頻] = 1 AND [全屋Wi-Fi(Mesh)] = N'是' THEN 1 ELSE 0 END)
                              / NULLIF(SUM([是否寬頻]), 0)) AS [綁售率由低到高]
 FROM dbo.vw_客戶分析寬表

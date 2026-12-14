@@ -16,7 +16,7 @@ a AS (
         CAST(SUM([是否寬頻]) AS FLOAT)                                                  AS 寬頻申辦量,
         1.0 * SUM(CASE WHEN [是否寬頻] = 1 AND [全屋Wi-Fi(Mesh)] = N'是' THEN 1 ELSE 0 END) / SUM([是否寬頻]) AS 綁售率,
         1.0 * SUM(CASE WHEN [是否寬頻] = 1 AND [加值件數] > 0 THEN 1 ELSE 0 END) / SUM([是否寬頻])         AS 綁任一加值率,
-        1.0 * SUM([加值件數]) / SUM([是否寬頻])                                         AS 每單加購項數,
+        1.0 * SUM(CASE WHEN [是否寬頻] = 1 THEN [加值件數] ELSE 0 END) / SUM([是否寬頻])                                         AS 每單加購項數,
         1.0 * SUM(CASE WHEN [是否流失退租] = N'是' THEN 1 ELSE 0 END) / COUNT(*)        AS 流失率,
         CAST(SUM(CASE WHEN [是否流失退租] = N'是' THEN [折扣後月租] ELSE 0 END) AS FLOAT) AS 流失月營收損失,
         1.0 * SUM(CASE WHEN [是否流失退租] = N'是' AND [挽留結果] = N'未進行挽留' THEN 1 ELSE 0 END)
@@ -65,7 +65,7 @@ pbi AS (
         (6,  N'寬頻申辦量',         1109),
         (7,  N'綁售率',             0.490532010820559),
         (8,  N'綁任一加值率',       0.689810640216411),
-        (9,  N'每單加購項數',       2.69251577998197),
+        (9,  N'每單加購項數',       2.58611361587015),
         (10, N'流失率',             0.26013986013986),
         (11, N'流失月營收損失',     348227),
         (12, N'未挽留占比',         0.529569892473118),
